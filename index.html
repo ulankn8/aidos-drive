@@ -1,7 +1,7 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101b26"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>AIDOS Drive 11.7</title>
+<title>AIDOS Drive 11.8</title>
 <style>
 body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 #driveScene{height:100vh!important;height:100dvh!important}
@@ -676,21 +676,30 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
  --padL:max(10px,env(safe-area-inset-left));--padR:max(10px,env(safe-area-inset-right));
  --top:max(6px,env(safe-area-inset-top));--foot:max(7px,env(safe-area-inset-bottom));
  --space:var(--padL);--g:var(--padL);--bar:40px;--mirror:40px;
- --wheel:min(calc(var(--pw) * .34),clamp(150px,calc(var(--ph) * .54),245px));
- --hub:calc(var(--wheel)*.275 + 4px);
- --ped:clamp(80px,calc(var(--pw) * .142),132px);
- --arrowW:clamp(58px,calc(var(--pw) * .092),86px);
- --arrowH:calc(var(--pedH) - 51px);
+ --usable:calc(var(--pw) - var(--padL) - var(--padR));
+ --mirrorH:clamp(35px,calc(var(--ph)*.125),54px);
+ --mirrorW:clamp(80px,calc(var(--pw)*.142),132px);
+ --room:calc(var(--ph) - var(--mirrorH) - var(--top) - max(101px,calc(var(--ph)*.16 + 58px)));
+ --pedFoot:min(var(--foot),max(8px,calc(var(--room) - 98px)));
+ --wheelFoot:min(var(--foot),10px);
+ --wheel:min(calc(var(--usable)*.265),calc(var(--ph)*.52),calc(var(--room) - var(--wheelFoot)),240px);
+ --hub:calc(var(--wheelFoot) + var(--wheel)*.5);
+ --wheelX:calc(var(--padL) + var(--wheel)*.5);
+ --gap:clamp(6px,calc(var(--pw)*.01),11px);
+ --ped:clamp(64px,calc(var(--usable)*.129),125px);
+ --pedH:min(clamp(94px,calc(var(--ph)*.4),166px),calc(var(--room) - var(--pedFoot)));
+ --arrowW:clamp(46px,calc(var(--usable)*.092),82px);
+ --arrowH:calc(var(--pedH) - 44px - var(--gap));
+ --beside:calc((var(--ped) + var(--gap))*2);
+ --leftCol:calc(var(--padL) + var(--wheel) + var(--gap));
+ --mid:calc(max(var(--pedFoot) + var(--pedH),var(--wheelFoot) + var(--wheel)) + 6px);
  overflow:clip;
- --pedH:clamp(104px,calc(var(--ph) * .38),158px);
- --beside:calc(var(--ped) + 10px);
- --mid:calc(var(--foot) + var(--pedH) + 7px)
 }
 #driveScene.phoneDrive.sideways{--top:7px;--foot:8px;--padL:max(10px,env(safe-area-inset-top));--padR:max(10px,env(safe-area-inset-bottom))}
 #driveScene.phoneDrive #hud :is(.ctrlrow,.ctlname,.look,.signals small,.mobileReadout,#kind,.tipfoot,#full,#sound,#lang,.brand,#modeLabel,#viewSwitch small,#rname,#rev){display:none!important}
 #driveScene.phoneDrive #hud :is(.controls,.signals){display:contents}
 #driveScene.phoneDrive #hud :is(#brake,#gas,#clutch,#bl,#br){
- position:absolute;transform:none;bottom:var(--foot);width:var(--ped);height:44px;min-width:0;min-height:0;
+ position:absolute;transform:none;bottom:var(--pedFoot);width:var(--ped);height:44px;min-width:0;min-height:0;
  border-radius:15px;display:flex;align-items:center;justify-content:center;padding:0;
  box-shadow:inset 0 1px 1px #fff3,0 3px 9px #02112355;border:1px solid #ffffff38;
  color:#ffc356;background:#101e32ed;touch-action:none
@@ -698,40 +707,40 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 #driveScene.phoneDrive #hud :is(#bl,#br) svg{width:26px;height:23px}
 #driveScene.phoneDrive #hud :is(#bl,#br).lit{background:#ffc356;color:#142135}
 #driveScene.phoneDrive #hud{overflow:clip}
-#driveScene.phoneDrive #hud #brake{left:var(--padL);right:auto}
+#driveScene.phoneDrive #hud #brake{left:auto;right:calc(var(--padR) + var(--ped) + var(--gap))}
 #driveScene.phoneDrive #hud :is(#bl,#br){height:var(--arrowH);width:var(--arrowW);border-radius:17px}
-#driveScene.phoneDrive #hud #bl{left:calc(var(--padL) + var(--beside));right:auto}
+#driveScene.phoneDrive #hud #bl{left:var(--leftCol);right:auto}
 #driveScene.phoneDrive #hud #br{right:calc(var(--padR) + var(--beside));left:auto}
 #driveScene.phoneDrive #hud #gas{right:var(--padR);left:auto}
-#driveScene.phoneDrive #hud :is(#brake,#gas,#clutch){bottom:var(--foot);height:var(--pedH);gap:10px;border-radius:22px;flex-direction:column;color:white}
+#driveScene.phoneDrive #hud :is(#brake,#gas,#clutch){bottom:var(--pedFoot);height:var(--pedH);gap:10px;border-radius:22px;flex-direction:column;color:white}
 #driveScene.phoneDrive #hud #brake{background:linear-gradient(155deg,#fa6559ec,#be303ce8)}
 #driveScene.phoneDrive #hud #gas{background:linear-gradient(155deg,#37ca8eea,#007e5ce8)}
 #driveScene.phoneDrive #hud .pedal .grooves{height:36%;gap:5px}
-#driveScene.phoneDrive #hud :is(#gas,#brake,#clutch) b{font-size:12px;letter-spacing:.55px}
+#driveScene.phoneDrive #hud :is(#gas,#brake,#clutch) b{font-size:clamp(10px,calc(var(--ped)*.14),13px);letter-spacing:.3px}
 #driveScene.phoneDrive #hud #clutch[hidden]{display:none}
-#driveScene.phoneDrive #hud #clutch{right:calc(var(--padR) + var(--beside));width:var(--arrowW);height:44px;bottom:calc(var(--foot) + var(--pedH) - 44px);background:#243449ef;border-radius:14px}
+#driveScene.phoneDrive #hud #clutch{right:calc(var(--padR) + var(--beside));width:var(--arrowW);height:44px;bottom:calc(var(--pedFoot) + var(--pedH) - 44px);background:#243449ef;border-radius:14px}
 #driveScene.phoneDrive #hud #clutch .grooves{display:none}
-#driveScene.phoneDrive #hud #clutch b{font-size:10px}
+#driveScene.phoneDrive #hud #clutch b{font-size:clamp(8px,calc(var(--arrowW)*.155),11px)}
 #driveScene.phoneDrive #hud .pedal.active{filter:brightness(1.25);outline:2px solid #fff}
 #driveScene.phoneDrive #hud #gas.cruise{color:#16230b;background:#caff5e;outline:2px solid white}
-#driveScene.phoneDrive #hud #thumbWheel{display:block;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--hub) - var(--wheel) * .5);touch-action:none;aspect-ratio:1;width:var(--wheel);height:auto;border-radius:50%;filter:drop-shadow(0 4px 5px #050a1488)}
+#driveScene.phoneDrive #hud #thumbWheel{display:block;position:absolute;left:var(--padL);transform:none;bottom:var(--wheelFoot);touch-action:none;aspect-ratio:1;width:var(--wheel);height:auto;border-radius:50%;filter:drop-shadow(0 4px 5px #050a1488)}
 #driveScene.phoneDrive #hud #thumbArt{display:block;width:100%;height:auto;will-change:transform}
 #driveScene.phoneDrive #hud #thumbWheel.held{filter:drop-shadow(0 0 4px #ffcb53)}
 #driveScene.phoneDrive #hud :is(#tilt,#reverse,#horn,#centerView){
- display:grid;place-items:center;position:absolute;bottom:var(--foot);top:auto;transform:none;
+ display:grid;place-items:center;position:absolute;bottom:var(--pedFoot);top:auto;transform:none;
  width:44px;height:44px;min-height:0;padding:0;border-radius:15px;background:#101e32eb;color:#f2f7ff;border:1px solid #ffffff35;
  left:auto;right:calc(var(--padR) + var(--beside));font-size:18px
 }
 #driveScene.phoneDrive #hud #horn svg{width:24px;height:auto}
 #driveScene.phoneDrive #hud :is(#tilt,#reverse)[aria-pressed=true]{background:#cbff61;color:#101b23}
-#driveScene.phoneDrive #hud #reverse{bottom:calc(var(--foot) + var(--pedH) - 44px);width:var(--arrowW)}
-#driveScene.phoneDrive.manual #hud #gearSet{bottom:var(--mid)!important;left:auto;right:calc(var(--padR) + var(--beside));flex-direction:row;gap:3px;width:auto;padding:1px}
+#driveScene.phoneDrive #hud #reverse{bottom:calc(var(--pedFoot) + var(--pedH) - 44px);width:var(--arrowW)}
+#driveScene.phoneDrive.manual #hud #gearSet{bottom:var(--mid)!important;left:auto;right:calc(var(--padR) + var(--mirrorW) + var(--gap));flex-direction:row;gap:3px;width:auto;padding:1px}
 #driveScene.phoneDrive.manual #hud #gearSet button{width:33px;height:40px}
-#driveScene.phoneDrive.manual #hud #reverse{bottom:var(--mid);left:calc(var(--padL) + var(--beside));right:auto;width:44px}
-#driveScene.phoneDrive:not(.tour) #hud #roadDial{display:flex;align-items:center;gap:5px;position:absolute;left:calc(var(--padL) + var(--beside));transform:none;bottom:calc(var(--foot) + var(--pedH) - 44px);padding:0 8px;min-width:0;height:43px;background:#0b182bef;border-radius:16px;font-size:11px;pointer-events:none}
+#driveScene.phoneDrive.manual #hud #reverse{bottom:var(--mid);left:calc(var(--padL) + var(--mirrorW) + var(--gap));right:auto;width:44px}
+#driveScene.phoneDrive:not(.tour) #hud #roadDial{display:flex;align-items:center;gap:5px;position:absolute;left:var(--leftCol);transform:none;bottom:calc(var(--pedFoot) + var(--pedH) - 44px);padding:0 8px;min-width:0;height:43px;background:#0b182bef;border-radius:16px;font-size:11px;pointer-events:none}
 #driveScene.phoneDrive #hud #roadSpeed{font-size:19px}
 #driveScene.phoneDrive #hud #roadGear{display:none}
-#driveScene.phoneDrive #hud :is(#ml,#mr):not(.zoom){width:var(--ped);height:clamp(35px,calc(var(--ph)*.125),54px);top:auto;bottom:var(--mid);max-height:none;border-width:2px}
+#driveScene.phoneDrive #hud :is(#ml,#mr):not(.zoom){width:var(--mirrorW);height:var(--mirrorH);top:auto;bottom:var(--mid);max-height:none;border-width:2px}
 #driveScene.phoneDrive #hud #ml:not(.zoom){left:var(--padL)}
 #driveScene.phoneDrive #hud #mr:not(.zoom){right:var(--padR)}
 #driveScene.phoneDrive #hud #rear:not(.zoom){top:var(--top);bottom:auto;left:50%;width:22%;height:clamp(36px,calc(var(--ph)*.13),54px);transform:translateX(-50%);border-width:2px}
@@ -789,7 +798,7 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 }
 
 #driveScene.phoneDrive #hud #horn{
- bottom:var(--hub);left:50%;right:auto;transform:translate(-50%,50%);width:calc(var(--wheel)*.348);height:calc(var(--wheel)*.348);
+ bottom:var(--hub);left:var(--wheelX);right:auto;transform:translate(-50%,50%);width:max(44px,calc(var(--wheel)*.348));height:max(44px,calc(var(--wheel)*.348));
  border-radius:50%;background:radial-gradient(ellipse at 50% 5%,#465365,#131d2b 85%);border-color:#ffffff35;box-shadow:0 2px 5px #0008;z-index:2
 }
 #driveScene.phoneDrive #hud #horn.active{background:#bfff62;color:#101d30}
@@ -829,7 +838,7 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
  #driveScene.phoneDrive #hud #belt{font-size:12px;padding:6px 9px}
 }
 
-#driveScene.phoneDrive #hud #belt{bottom:calc(var(--foot) + 8px);left:50%;z-index:3;transform:translateX(-50%)}
+#driveScene.phoneDrive #hud #belt{bottom:calc(var(--foot) + 8px);left:calc((var(--leftCol) + 100% - var(--padR) - var(--beside))*.5);max-width:calc(100% - var(--leftCol) - var(--padR) - var(--beside) - var(--arrowW)*2 - 8px);z-index:3;transform:translateX(-50%)}
 #driveScene.phoneDrive #hud:has(#belt:not([hidden])) #horn{visibility:hidden}
 #driveScene.phoneDrive #hud:has(#belt:not([hidden])) #thumbWheel{opacity:.45}
 #driveScene.phoneDrive #hud #hint{max-height:calc(var(--ph) - var(--mid) - 145px);overflow:hidden}
@@ -2154,29 +2163,56 @@ root.addEventListener('touchstart',e=>{
 const heldPointers=new Map();
 function clearKeys(){releasePeek();if(quickOpen)quickMenu(false);if(holdSpeed)cruise();tiltInput=0;tiltZero=null;heldPointers.clear();releaseThumb();drag=null;lookGoal=0;tapTill=0;steerPointer=null;dragWheel=0;setClutch(false);pressed={};for(let k of ['gas','brake','left','right'])$(k).classList.remove('active')}
 function input(k,v){if(!k||paused||transition||!markDrive(k,v))return;if(v&&holdSpeed&&(k==='gas'||k==='brake'))cruise();pressed[k]=v;$(k).classList.toggle('active',v);if(v){if(k=='gas'){if(!started&&!exam)say(tasks[idx]&&!practice?tasks[idx][3]:$('tip').textContent);if(exam)readCommand();started=true;}if(k=='left'||k=='right')(roadMode?steeringInput:handleTurn)(k=='left'?-1:1)}}
+// Capture stays on the initial pedal, even when the thumb slides across to the other one.
+function heldPedal(id){
+ if(heldPointers.get('brake')===id)return 'brake';
+ if(heldPointers.get('gas')===id)return 'gas';
+ return ''
+}
 for(let k of ['gas','brake','left','right']){
-let el=$(k),gasStart=null;
-if(k==='gas')el.onpointermove=e=>{
- if(!gasStart||heldPointers.get(k)!==e.pointerId||!pressed.gas||pressed.brake||reverse||manual||exam||!beltOn)return;
- const p=localPoint(e);
- if(gasStart.y-p.y>30&&Math.abs(p.x-gasStart.x)<60&&speed>1){
-  gasStart=null;cruise(speed);toast('Скорость зафиксирована. Тормоз для отмены')
- }
-};
-el.onpointerdown=e=>{
- if(heldPointers.has(k)||paused||transition)return;
- e.preventDefault();el.setPointerCapture(e.pointerId);heldPointers.set(k,e.pointerId);
- if(!roadMode&&assist&&e.pointerType==='touch'&&!exam&&!locked&&!paused&&(k==='left'||k==='right')){
-  const side=k==='left'?-1:1;
-  if(!checked(desiredMirror(side))&&zoomed!==desiredMirror(side)){inspectMirror(desiredMirror(side));assistedView=true}
-  if(indicator!==side)setIndicator(side);
- }
- if(k==='gas'&&phone)gasStart=localPoint(e);
- input(k,true)
-};
-el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>{if(e.pointerId===heldPointers.get(k)){heldPointers.delete(k);input(k,false)}};
-if(k==='left'||k==='right')el.onclick=e=>{if(!roadMode&&e.detail===0)handleTurn(k==='left'?-1:1)};
-el.oncontextmenu=e=>e.preventDefault()}
+ const el=$(k),isPedal=k==='gas'||k==='brake';
+ let gasStart=null;
+ if(isPedal)el.onpointermove=e=>{
+  const current=heldPedal(e.pointerId);
+  if(!phone||!current||paused||transition)return;
+  const other=current==='gas'?'brake':'gas',r=$(other).getBoundingClientRect();
+  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+   heldPointers.delete(current);input(current,false);
+   heldPointers.set(other,e.pointerId);
+   gasStart=other==='gas'?localPoint(e):null;
+   input(other,true);
+   return
+  }
+  if(!gasStart||current!=='gas'||!pressed.gas||pressed.brake||reverse||manual||exam||!beltOn)return;
+  const p=localPoint(e);
+  if(gasStart.y-p.y>30&&Math.abs(p.x-gasStart.x)<Math.min(60,r.width*.55)&&speed>1){
+   gasStart=null;cruise(speed);toast('Скорость зафиксирована. Тормоз для отмены')
+  }
+ };
+ el.onpointerdown=e=>{
+  if(heldPointers.has(k)||paused||transition)return;
+  if(phone&&isPedal){
+   if(k==='gas'&&heldPointers.has('brake'))return;
+   if(k==='brake'&&heldPointers.delete('gas'))input('gas',false)
+  }
+  e.preventDefault();el.setPointerCapture(e.pointerId);heldPointers.set(k,e.pointerId);
+  if(!roadMode&&assist&&e.pointerType==='touch'&&!exam&&!locked&&!paused&&(k==='left'||k==='right')){
+   const side=k==='left'?-1:1;
+   if(!checked(desiredMirror(side))&&zoomed!==desiredMirror(side)){inspectMirror(desiredMirror(side));assistedView=true}
+   if(indicator!==side)setIndicator(side);
+  }
+  gasStart=k==='gas'&&phone?localPoint(e):null;
+  input(k,true)
+ };
+ el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>{
+  const active=isPedal?heldPedal(e.pointerId):k;
+  if(active&&heldPointers.get(active)===e.pointerId){
+   gasStart=null;heldPointers.delete(active);input(active,false)
+  }
+ };
+ if(!isPedal)el.onclick=e=>{if(!roadMode&&e.detail===0)handleTurn(k==='left'?-1:1)};
+ el.oncontextmenu=e=>e.preventDefault()
+}
 let keyboard={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code=='Escape'||e.code=='KeyP'){if(paperState){examMenu();return}if(paused)$('popup').querySelector('[data-act="resume"]')?.click();else pauseMenu();return}if(paused){if(e.code=='Enter'&&document.activeElement.tagName!='BUTTON')$('popup').querySelector('.primary')?.click();return}if(keyboard[e.code]){e.preventDefault();input(keyboard[e.code],true)}});
 addEventListener('keyup',e=>input(keyboard[e.code],false));
@@ -2665,7 +2701,8 @@ function schoolMenu(end=false){
 }
 function pauseMenu(){if(transition||promptNow)return;if(roadMode)return tripPause();driverPause()}
 function help(){
-modal(closeBtn+'<h2>Управление</h2><p>Камера · C. Переключайте салон, вид сзади и вид с рулём. Крутите руль за обод или тяните его центр в сторону. В виде сзади тяните по дороге для обзора на 360°. Чтобы вернуть камеру, нажмите «360°» или 0.</p><p>На уровнях удерживайте стрелки или тяните руль. На остановке T включает задний ход. G возвращает на дорогу. Для ответа нажмите 1, 2 или 3.</p><p><b>B</b> — ремень. Удерживайте ↑ для разгона, ↓ или пробел для торможения.</p><p>Перед поворотом проверьте обстановку. Нажмите на зеркало или используйте J (левое), K (салонное), L (правое). Галочка появляется через 0,35 секунды и действует 8 секунд. Это условие упражнения. Учитывается открытие обзора, камера устройства не используется.</p><p><b>Z и X</b> — поворотники. <b>← и →</b> — руль в автошколе. Чтобы отменить поворот, нажмите ↑ между стрелками на экране. Для выполнения поворота подайте сигнал, выберите направление и удерживайте газ. Дугу помогает пройти тренажёр.</p><p><b>Механика.</b> Удерживайте Shift или педаль сцепления и нажмите 1–5, N или кнопки +/−. Отпустите сцепление, добавьте газ. На первой передаче можно остановиться без остановки двигателя.</p><p><b>Q и E</b> — осмотр по сторонам. H — гудок. F — полный экран. M — звук. P — пауза. V повторяет команду экзаменатора.</p><p>Нажмите на знак, чтобы увидеть пример. После ошибки откройте «Письма» и выберите запись для просмотра своей поездки. В экзамене доступна команда без подсказок. Результат без ошибок требует пройти 20 ситуаций с первой попытки.</p>'+btn('К поездке','resume',true))}
+const controls=phone?'<p>'+(language==='ky'?'Сол колуңуз менен рулду буруңуз. Оң жакта газ менен тормоз жанаша турат. Манжаңызды экрандан албай эле бир педалдан экинчисине жылдырсаңыз болот.':'Левой рукой крутите руль. Справа рядом расположены тормоз и газ. Чтобы сменить педаль, проведите пальцем с одной на другую, не отрывая его от экрана.')+'</p>':'';
+modal(closeBtn+'<h2>Управление</h2>'+controls+'<p>Камера · C. Переключайте салон, вид сзади и вид с рулём. Крутите руль за обод или тяните его центр в сторону. В виде сзади тяните по дороге для обзора на 360°. Чтобы вернуть камеру, нажмите «360°» или 0.</p><p>На уровнях удерживайте стрелки или тяните руль. На остановке T включает задний ход. G возвращает на дорогу. Для ответа нажмите 1, 2 или 3.</p><p><b>B</b> — ремень. Удерживайте ↑ для разгона, ↓ или пробел для торможения.</p><p>Перед поворотом проверьте обстановку. Нажмите на зеркало или используйте J (левое), K (салонное), L (правое). Галочка появляется через 0,35 секунды и действует 8 секунд. Это условие упражнения. Учитывается открытие обзора, камера устройства не используется.</p><p><b>Z и X</b> — поворотники. <b>← и →</b> — руль в автошколе. Чтобы отменить поворот, нажмите ↑ между стрелками на экране. Для выполнения поворота подайте сигнал, выберите направление и удерживайте газ. Дугу помогает пройти тренажёр.</p><p><b>Механика.</b> Удерживайте Shift или педаль сцепления и нажмите 1–5, N или кнопки +/−. Отпустите сцепление, добавьте газ. На первой передаче можно остановиться без остановки двигателя.</p><p><b>Q и E</b> — осмотр по сторонам. H — гудок. F — полный экран. M — звук. P — пауза. V повторяет команду экзаменатора.</p><p>Нажмите на знак, чтобы увидеть пример. После ошибки откройте «Письма» и выберите запись для просмотра своей поездки. В экзамене доступна команда без подсказок. Результат без ошибок требует пройти 20 ситуаций с первой попытки.</p>'+btn('К поездке','resume',true))}
 
 function answer(i){let t=tasks[idx],ok=i===t[7];if(ok){quizDone.add(idx);stats(idx).quiz=true;remember()}modal('<div class="eyebrow">'+t[2]+'</div><h2>'+(ok?'Верно!':'Попробуйте ещё раз')+'</h2><p>'+t[4]+'</p>'+btn(ok?'Продолжить поездку':'Повторить разбор',ok?'resume':'explain',true)+(!ok?btn('К поездке','resume'):''),ok?'':'error')}
 function results(){if(roadMode)return tripResults();
@@ -4005,7 +4042,7 @@ let p='<scr'+'ipt>',q='</scr'+'ipt>';
 let pack=JSON.stringify(voiceBank).replace(/</g,'\\u003c');
 let local='<scr'+'ipt type="application/json" id="localPack">'+JSON.stringify(localBank).replace(/</g,'\\u003c')+q;
 let html='<!doctype html><html lang="ru"><head>'+document.head.innerHTML+'</head><body>'+markupAtLaunch.outerHTML+local+'<scr'+'ipt type="application/json" id="voicePack">'+pack+q+'<scr'+'ipt id="engineLib">'+document.getElementById('engineLib').textContent+q+p+'('+driveThree.toString()+')();'+q+'</body></html>';
-let u=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='AIDOS-Drive-11.7.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),15000)}
+let u=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='AIDOS-Drive-11.8.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),15000)}
 function voiceScript(legacy=false){
 const cmds=['На перекрёстке поверните направо.','На перекрёстке поверните налево.','На перекрёстке продолжайте прямо.'];
 const library=[...new Set([...cmds,...tasks.slice(0,legacy?12:tasks.length).flatMap(t=>[t[3],t[4]]),...(legacy?[]:[yieldLesson]),'Зелёный. Проверьте дорогу.','Зелёный сигнал. Убедитесь, что путь свободен, и продолжайте движение.','Езжайте прямо или поверните. Перед поворотом откройте нужное зеркало, подайте сигнал и выберите направление.','Смотрите в зеркало. Включите указатель поворота заранее. Проверьте, свободна ли дорога, и поверните. После манёвра выключите сигнал.',...["Нарушено требование знака","Поворот без сигнала","Поворотник в другую сторону","Сигнал подан поздно","Зеркало не проверено","Двигатель заглох","Встречный автомобиль","Отклонение от маршрута","Проезд на красный","Выезд за стоп-линию","Проезд без остановки","Не уступили дорогу","Пешеход на переходе","Скорость выше 30 км/ч","Слишком быстро у работ"],...(legacy?[]:Object.values(alertLines))])];
