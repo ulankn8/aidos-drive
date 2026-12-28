@@ -1,7 +1,7 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101b26"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>AIDOS Drive 11.8</title>
+<title>AIDOS Drive 11.9</title>
 <style>
 body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 #driveScene{height:100vh!important;height:100dvh!important}
@@ -670,9 +670,8 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 
 /* Shared two-thumb layout across all phone cameras. */
 #driveScene #tilt,#driveScene #quick{display:none}
-#driveScene.phoneDrive.sideways{position:absolute;inset:0 auto auto 100vw;width:100dvh!important;height:100vw!important;transform-origin:0 0;transform:rotate(90deg)}
 #driveScene.phoneDrive{
- --pw:max(100dvh,100vw);--ph:min(100dvh,100vw);
+ --pw:100vw;--ph:100dvh;
  --padL:max(10px,env(safe-area-inset-left));--padR:max(10px,env(safe-area-inset-right));
  --top:max(6px,env(safe-area-inset-top));--foot:max(7px,env(safe-area-inset-bottom));
  --space:var(--padL);--g:var(--padL);--bar:40px;--mirror:40px;
@@ -692,10 +691,10 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
  --arrowH:calc(var(--pedH) - 44px - var(--gap));
  --beside:calc((var(--ped) + var(--gap))*2);
  --leftCol:calc(var(--padL) + var(--wheel) + var(--gap));
+ --signalInset:max(var(--leftCol),calc(var(--padR) + var(--beside)));
  --mid:calc(max(var(--pedFoot) + var(--pedH),var(--wheelFoot) + var(--wheel)) + 6px);
  overflow:clip;
 }
-#driveScene.phoneDrive.sideways{--top:7px;--foot:8px;--padL:max(10px,env(safe-area-inset-top));--padR:max(10px,env(safe-area-inset-bottom))}
 #driveScene.phoneDrive #hud :is(.ctrlrow,.ctlname,.look,.signals small,.mobileReadout,#kind,.tipfoot,#full,#sound,#lang,.brand,#modeLabel,#viewSwitch small,#rname,#rev){display:none!important}
 #driveScene.phoneDrive #hud :is(.controls,.signals){display:contents}
 #driveScene.phoneDrive #hud :is(#brake,#gas,#clutch,#bl,#br){
@@ -709,8 +708,8 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 #driveScene.phoneDrive #hud{overflow:clip}
 #driveScene.phoneDrive #hud #brake{left:auto;right:calc(var(--padR) + var(--ped) + var(--gap))}
 #driveScene.phoneDrive #hud :is(#bl,#br){height:var(--arrowH);width:var(--arrowW);border-radius:17px}
-#driveScene.phoneDrive #hud #bl{left:var(--leftCol);right:auto}
-#driveScene.phoneDrive #hud #br{right:calc(var(--padR) + var(--beside));left:auto}
+#driveScene.phoneDrive #hud #bl{left:var(--signalInset);right:auto}
+#driveScene.phoneDrive #hud #br{right:var(--signalInset);left:auto}
 #driveScene.phoneDrive #hud #gas{right:var(--padR);left:auto}
 #driveScene.phoneDrive #hud :is(#brake,#gas,#clutch){bottom:var(--pedFoot);height:var(--pedH);gap:10px;border-radius:22px;flex-direction:column;color:white}
 #driveScene.phoneDrive #hud #brake{background:linear-gradient(155deg,#fa6559ec,#be303ce8)}
@@ -718,7 +717,7 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 #driveScene.phoneDrive #hud .pedal .grooves{height:36%;gap:5px}
 #driveScene.phoneDrive #hud :is(#gas,#brake,#clutch) b{font-size:clamp(10px,calc(var(--ped)*.14),13px);letter-spacing:.3px}
 #driveScene.phoneDrive #hud #clutch[hidden]{display:none}
-#driveScene.phoneDrive #hud #clutch{right:calc(var(--padR) + var(--beside));width:var(--arrowW);height:44px;bottom:calc(var(--pedFoot) + var(--pedH) - 44px);background:#243449ef;border-radius:14px}
+#driveScene.phoneDrive #hud #clutch{right:var(--signalInset);width:var(--arrowW);height:44px;bottom:calc(var(--pedFoot) + var(--pedH) - 44px);background:#243449ef;border-radius:14px}
 #driveScene.phoneDrive #hud #clutch .grooves{display:none}
 #driveScene.phoneDrive #hud #clutch b{font-size:clamp(8px,calc(var(--arrowW)*.155),11px)}
 #driveScene.phoneDrive #hud .pedal.active{filter:brightness(1.25);outline:2px solid #fff}
@@ -729,7 +728,7 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 #driveScene.phoneDrive #hud :is(#tilt,#reverse,#horn,#centerView){
  display:grid;place-items:center;position:absolute;bottom:var(--pedFoot);top:auto;transform:none;
  width:44px;height:44px;min-height:0;padding:0;border-radius:15px;background:#101e32eb;color:#f2f7ff;border:1px solid #ffffff35;
- left:auto;right:calc(var(--padR) + var(--beside));font-size:18px
+ left:auto;right:var(--signalInset);font-size:18px
 }
 #driveScene.phoneDrive #hud #horn svg{width:24px;height:auto}
 #driveScene.phoneDrive #hud :is(#tilt,#reverse)[aria-pressed=true]{background:#cbff61;color:#101b23}
@@ -737,9 +736,6 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 #driveScene.phoneDrive.manual #hud #gearSet{bottom:var(--mid)!important;left:auto;right:calc(var(--padR) + var(--mirrorW) + var(--gap));flex-direction:row;gap:3px;width:auto;padding:1px}
 #driveScene.phoneDrive.manual #hud #gearSet button{width:33px;height:40px}
 #driveScene.phoneDrive.manual #hud #reverse{bottom:var(--mid);left:calc(var(--padL) + var(--mirrorW) + var(--gap));right:auto;width:44px}
-#driveScene.phoneDrive:not(.tour) #hud #roadDial{display:flex;align-items:center;gap:5px;position:absolute;left:var(--leftCol);transform:none;bottom:calc(var(--pedFoot) + var(--pedH) - 44px);padding:0 8px;min-width:0;height:43px;background:#0b182bef;border-radius:16px;font-size:11px;pointer-events:none}
-#driveScene.phoneDrive #hud #roadSpeed{font-size:19px}
-#driveScene.phoneDrive #hud #roadGear{display:none}
 #driveScene.phoneDrive #hud :is(#ml,#mr):not(.zoom){width:var(--mirrorW);height:var(--mirrorH);top:auto;bottom:var(--mid);max-height:none;border-width:2px}
 #driveScene.phoneDrive #hud #ml:not(.zoom){left:var(--padL)}
 #driveScene.phoneDrive #hud #mr:not(.zoom){right:var(--padR)}
@@ -748,7 +744,7 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 #driveScene.phoneDrive #hud :is(#pause,#quick){display:grid;place-items:center;position:absolute;top:var(--top);left:auto;right:var(--padR);width:40px;height:40px;border-radius:14px;margin:0;padding:0;transform:none}
 #driveScene.phoneDrive #hud #route{position:absolute;left:var(--padL);top:var(--top);transform:none;min-width:0;width:auto;height:40px;gap:6px;padding:4px 9px;border-radius:13px}
 #driveScene.phoneDrive #hud #route svg{display:none}
-#driveScene.phoneDrive #hud #tourBar{width:calc(38% - var(--padL));left:var(--padL);height:40px;grid-template-columns:32% 19% 1fr;gap:4px;top:var(--top)}
+#driveScene.phoneDrive #hud #tourBar{width:min(256px,calc(38% - var(--padL)));left:var(--padL);height:40px;grid-template-columns:40px minmax(0,1fr);gap:4px;top:var(--top)}
 #driveScene.phoneDrive #hud #readSpeed{gap:2px;font-size:11px}
 #driveScene.phoneDrive #hud #tourSpeed{font-size:19px}
 #driveScene.phoneDrive #hud #tourLimit{max-width:38px;font-size:16px}
@@ -784,7 +780,6 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 #driveScene.phoneDrive #hud #belt{height:auto;min-height:44px;padding:6px;gap:5px}
 #driveScene.phoneDrive #hud #belt svg{flex:none;width:17px}
 #driveScene.phoneDrive #hud #roadStats{gap:4px}
-#driveScene.phoneDrive #hud #tourBar{grid-template-columns:31% 18% minmax(0,1fr)}
 #driveScene.phoneDrive #hud #tourNav{min-width:0}
 #driveScene.phoneDrive #hud #tourNav span{overflow:hidden}
 #driveScene.phoneDrive #hud #readSpeed{min-width:0}
@@ -831,14 +826,13 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 #driveScene.phoneDrive.driving #hud :is(.pedal.active,#gas.cruise,#thumbWheel.held,#horn.active,#bl.lit,#br.lit,#reverse[aria-pressed=true]){opacity:.78}
 #driveScene.phoneDrive.driving #hud :is(#lesson,#tourNav,#tourLimit,#readSpeed,#roadDial,#restore,#returnRoad){opacity:.82}
 #driveScene.phoneDrive #hud #quick:has(+ #tilt[aria-pressed=true]){border:2px solid #c9ff65}
-#driveScene.phoneDrive #hud #roadDial{gap:3px;font-size:9px;padding:0 4px;width:var(--arrowW);justify-content:center}
 @media(max-height:315px) and (orientation:landscape){
  #driveScene.phoneDrive #hud #hint,#driveScene.phoneDrive #hud #hint:has(.roadTask){left:calc(var(--padL) + var(--beside));top:calc(var(--top) + 86px);max-width:21%;font-size:11px}
  #driveScene.phoneDrive #hud #hint strong{font-size:11px}
  #driveScene.phoneDrive #hud #belt{font-size:12px;padding:6px 9px}
 }
 
-#driveScene.phoneDrive #hud #belt{bottom:calc(var(--foot) + 8px);left:calc((var(--leftCol) + 100% - var(--padR) - var(--beside))*.5);max-width:calc(100% - var(--leftCol) - var(--padR) - var(--beside) - var(--arrowW)*2 - 8px);z-index:3;transform:translateX(-50%)}
+#driveScene.phoneDrive #hud #belt{bottom:calc(var(--pedFoot) + 3px);left:50%;max-width:calc(100% - (var(--signalInset) + var(--arrowW))*2 - 6px);z-index:3;transform:translateX(-50%)}
 #driveScene.phoneDrive #hud:has(#belt:not([hidden])) #horn{visibility:hidden}
 #driveScene.phoneDrive #hud:has(#belt:not([hidden])) #thumbWheel{opacity:.45}
 #driveScene.phoneDrive #hud #hint{max-height:calc(var(--ph) - var(--mid) - 145px);overflow:hidden}
@@ -846,8 +840,6 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 @media(max-height:315px) and (orientation:landscape){
  #driveScene.phoneDrive #hud #hint{max-height:48px}
 }
-#driveScene.phoneDrive:not(.tour) #hud #roadDial{white-space:nowrap;gap:2px;padding:0 3px;font-size:9px}
-#driveScene.phoneDrive:not(.tour) #hud #roadSpeed{font-size:17px;min-width:0;letter-spacing:-.5px}
 
 
 /* One transient message, directly below the route, never over the vanishing point. */
@@ -903,6 +895,75 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
  }
  #driveScene.phoneDrive #hud #lesson h2{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
  #driveScene.phoneDrive #hud #lesson:not(:focus-visible) #sign{width:22px;height:22px}
+}
+
+/* One digital instrument for all three phone cameras. */
+#driveScene.phoneDrive #hud #readSpeed{display:none!important}
+#driveScene.phoneDrive #hud #roadDial{
+ position:absolute;display:flex!important;align-items:center;justify-content:center;
+ left:50%;right:auto;bottom:calc(var(--pedFoot) + (var(--arrowH) - min(var(--arrowH),48px))*.5);
+ transform:translateX(-50%);gap:5px;min-width:0;width:max-content;height:min(var(--arrowH),48px);
+ padding:0 12px;white-space:nowrap;font-size:11px;font-weight:600;color:#deebf6;
+ background:#0c192bd9;border:1px solid #ffffff35;border-radius:16px;
+ font-variant-numeric:tabular-nums;pointer-events:none;box-shadow:0 3px 12px #07182c30
+}
+#driveScene.phoneDrive #hud #roadSpeed{font-size:23px;line-height:1;letter-spacing:-.6px;color:white}
+#driveScene.phoneDrive #hud #roadGear{display:inline;color:#cbff6d;font-size:13px}
+#driveScene.phoneDrive #hud:has(#belt:not([hidden])) #roadDial{visibility:hidden}
+#driveScene #hud #notice.show.mirrorNote{
+ font-size:11px;line-height:1.25;font-weight:600;padding:5px 8px;min-height:0;
+ background:#192433dc;color:#ffe3a9;border:1px solid #ffbf6559;border-radius:10px;pointer-events:none;box-shadow:none
+}
+@media(orientation:landscape) and (max-width:720px){
+ #driveScene.phoneDrive #hud #roadDial{gap:3px;font-size:9px;padding:0 6px}
+ #driveScene.phoneDrive #hud #roadSpeed{font-size:18px}
+ #driveScene.phoneDrive #hud #belt{white-space:normal;overflow-wrap:anywhere;padding:4px;font-size:11px}
+}
+
+/* Upright phones reserve a bottom row for the signals and speed. */
+#driveScene.phoneDrive.portraitPhone{
+ --padL:max(10px,env(safe-area-inset-left));--padR:max(10px,env(safe-area-inset-right));
+ --top:max(9px,env(safe-area-inset-top));--foot:max(10px,env(safe-area-inset-bottom));
+ --arrowW:clamp(62px,21vw,92px);--arrowH:clamp(44px,6.5dvh,54px);
+ --gap:clamp(7px,2vw,11px);--pedFoot:calc(var(--foot) + var(--arrowH) + var(--gap));
+ --wheelFoot:var(--pedFoot);--wheel:min(44vw,22dvh,204px);--ped:min(21vw,101px);
+ --pedH:min(36vw,19dvh,159px);--mirrorW:min(27vw,138px);--mirrorH:clamp(38px,6.5dvh,58px);
+ --mid:calc(var(--pedFoot) + var(--wheel) + var(--gap));
+ --signalInset:max(14px,calc((100vw - var(--arrowW)*2 - 142px)*.5))
+}
+#driveScene.phoneDrive.portraitPhone #hud :is(#bl,#br){bottom:var(--foot)}
+#driveScene.phoneDrive.portraitPhone #hud #roadDial{bottom:var(--foot);height:var(--arrowH);min-width:104px}
+#driveScene.phoneDrive.portraitPhone #hud #belt{bottom:var(--foot);width:130px;min-height:var(--arrowH);font-size:11px;white-space:normal;overflow-wrap:anywhere}
+#driveScene.phoneDrive.portraitPhone #hud :is(#reverse,#clutch){
+ left:50%;right:auto;bottom:var(--mid);transform:translateX(-50%);width:54px;height:42px
+}
+#driveScene.phoneDrive.portraitPhone.manual{--shiftLine:calc(var(--pedFoot) + var(--wheel) + 5px);--mid:calc(var(--shiftLine) + 50px)}
+#driveScene.phoneDrive.portraitPhone:not(.manual) #hud #reverse{
+ left:auto;right:calc(var(--padR) + var(--mirrorW) + var(--gap));transform:none;
+ width:46px;bottom:calc(var(--mid) - min(12px,var(--wheel) - var(--pedH)))
+}
+#driveScene.phoneDrive.portraitPhone.manual #hud #reverse{bottom:var(--shiftLine)}
+#driveScene.phoneDrive.portraitPhone.manual #hud #clutch{bottom:var(--shiftLine);left:var(--padL);transform:none;width:84px}
+#driveScene.phoneDrive.portraitPhone.manual #hud #gearSet{bottom:var(--shiftLine)!important;right:var(--padR)}
+#driveScene.phoneDrive.portraitPhone #hud #rear:not(.zoom){width:32%;height:43px;max-width:174px}
+#driveScene.phoneDrive.portraitPhone #hud #route{max-width:29%;padding:3px 6px}
+#driveScene.phoneDrive.portraitPhone.tour #hud #tourBar{display:contents}
+#driveScene.phoneDrive.portraitPhone #hud #tourLimit{position:absolute;left:var(--padL);top:var(--top);width:40px;height:40px}
+#driveScene.phoneDrive.portraitPhone #hud #tourNav{
+ position:absolute;top:calc(var(--top) + 51px);left:var(--padL);height:43px;width:min(47vw,220px);
+ padding:2px 9px;gap:9px;justify-content:flex-start
+}
+#driveScene.phoneDrive.portraitPhone #hud #tourNav #tourStreet{font-size:11px}
+#driveScene.phoneDrive.portraitPhone #hud #tourNav #tourArrow{font-size:21px}
+#driveScene.phoneDrive.portraitPhone #hud #roadStats{top:calc(var(--top) + 53px)}
+#driveScene.phoneDrive.portraitPhone #hud #map{width:min(17vw,70px);top:calc(var(--top) + 51px)}
+#driveScene.phoneDrive.portraitPhone #hud{--feed-y:calc(var(--top) + 103px);--feed-w:calc(65% - var(--padL))}
+#driveScene.phoneDrive.portraitPhone #hud #lesson{top:var(--feed-y);max-width:var(--feed-w)}
+#driveScene.phoneDrive.portraitPhone.quickOpen #hud #tourNav{visibility:hidden}
+@media(max-width:360px){
+ #driveScene.phoneDrive.portraitPhone #hud #rear:not(.zoom){width:28%}
+ #driveScene.phoneDrive.portraitPhone #hud #belt svg{display:none}
+ #driveScene.phoneDrive.portraitPhone #hud #roadStats button{padding-inline:5px}
 }
 
 </style><canvas id="city"></canvas><canvas id="flatCity" hidden></canvas><div id="shade"></div><canvas id="rainFX"></canvas><canvas id="cabin"></canvas>
@@ -1653,22 +1714,21 @@ function letter(i){
 }
 
 let graphics=[0,1,2].includes(profile.graphics)?profile.graphics:0;
-let phone=false,sideways=false,holdSpeed=0;
+let phone=false,portraitPhone=false,holdSpeed=0;
 let tiltEnabled=false,tiltZero=null,tiltInput=0,tiltTimer=0,tiltPending=false;
 function handset(){
  const w=window.innerWidth,h=window.innerHeight;
  const active=Math.min(w,h)<=550&&Math.max(w,h)<=1100&&(window.matchMedia?.('(pointer:coarse)')?.matches||Math.min(w,h)<=460);
- const rotate=!!active&&w<h;
- if(phone===!!active&&sideways===rotate)return;
- phone=!!active;sideways=rotate;
- root.classList.toggle('phoneDrive',phone);root.classList.toggle('sideways',rotate);
+ const portrait=active&&w<h;
+ if(phone===active&&portraitPhone===portrait)return;
+ phone=active;portraitPhone=portrait;
+ root.classList.toggle('phoneDrive',phone);root.classList.toggle('portraitPhone',portrait);
  clearKeys();tiltZero=null;tiltInput=0;
  if(!phone&&tiltEnabled)endTilt()
 }
 function localPoint(e,el=root){
  const b=el.getBoundingClientRect();
- return sideways?{x:e.clientY-b.top,y:b.right-e.clientX,w:b.height,h:b.width}:
-  {x:e.clientX-b.left,y:e.clientY-b.top,w:b.width,h:b.height}
+ return {x:e.clientX-b.left,y:e.clientY-b.top,w:b.width,h:b.height}
 }
 function cruise(v=0){
  holdSpeed=v;
@@ -1683,8 +1743,8 @@ function endTilt(){
 }
 function tiltReading(e){
  if(!tiltEnabled||paused||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
- // Use the gravity component along the screen's horizontal axis in either landscape orientation.
- const angle=sideways?90:(window.screen?.orientation?.angle??window.orientation??90);
+ // Use the horizontal axis of the screen in either grip.
+ const angle=portraitPhone?0:(window.screen?.orientation?.angle??window.orientation??90);
  const roll=angle%180?e.beta*Math.sign(Math.sin(angle*PI/180)):e.gamma*(angle===180?-1:1);
  if(tiltZero===null){tiltZero=roll;clearTimeout(tiltTimer);if(tiltTimer)toast('Наклон включён');tiltTimer=0}
  const delta=roll-tiltZero;
@@ -1889,11 +1949,11 @@ function outsideView(){
  const alt=(phone?(tour?3.55:2.85):tour?4.25:2.99)+orbitLift+Math.abs(look)*.43;
  camera.position.set(posX-Math.sin(angle)*dist,alt+offset,posZ+Math.cos(angle)*dist);
  camera.rotation.order='YXZ';camera.rotation.y=-angle;camera.rotation.z=0;
- const baseLine=phone?.566:tour?(mobile?.706:.68):mobile?.615:H<470?.67:.71;
+ const baseLine=portraitPhone?(manual?.56:.60):phone?.566:tour?(mobile?.706:.68):mobile?.615:H<470?.67:.71;
  const half=Math.tan(camera.fov*PI/360);
  const clearance=1.14+1.14*Math.pow(Math.cos(relative),2);
  const rearPitch=Math.atan2(alt-.12,dist-clearance)-Math.atan((2*baseLine-1)*half);
- camera.rotation.x=-Math.max(rearPitch,Math.atan2(alt-.88,dist)-Math.atan((tour?.31:mobile?.125:.206)*half));
+ camera.rotation.x=-Math.max(rearPitch,Math.atan2(alt-.88,dist)-Math.atan((portraitPhone?.20:tour?.31:mobile?.125:.206)*half));
  const kmh=String(Math.round(speed*3.6)),selected=reverse?'R':manual?String(gear||'N'):'D';
  if($('roadSpeed').textContent!==kmh)$('roadSpeed').textContent=kmh;
  if($('roadGear').textContent!==selected)$('roadGear').textContent=selected;
@@ -1901,7 +1961,7 @@ function outsideView(){
 
 function resize(){
 W=Math.max(32,root.clientWidth||800);H=Math.max(32,root.clientHeight||540);mobile=W/H<.95;dpr=Math.min(2,devicePixelRatio||1);let c=$('cabin');c.width=W*dpr;c.height=H*dpr;camera.aspect=W/H;configureView();scaleRender();base=canvas(c.width,c.height);let g=base.getContext('2d');g.scale(dpr,dpr);
-let edge=phone?.80:mobile?.72:.76,ty=H*edge,mid=W*.5;unit=Math.min(W/(mobile?580:1220),H/785);sz=unit*235;cy=ty+sz*.82;
+let edge=portraitPhone?.735:phone?.80:mobile?.72:.76,ty=H*edge,mid=W*.5;unit=Math.min(W/(mobile?580:1220),H/785);sz=unit*235;cy=ty+sz*.82;
 let grey=(...cs)=>gradient(g,0,ty,0,H,...cs);
 g.beginPath();g.moveTo(0,ty+16);g.quadraticCurveTo(mid,ty-50*unit,W,ty+16);g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fillStyle=grey('#344352','#151c24','#0c0f16','#171e29');g.fill();
 for(let s of [-1,1]){
@@ -2007,26 +2067,26 @@ if(phone||mobile||window.matchMedia?.('(pointer:coarse)').matches){
 if(prevHint==s)return;prevHint=s;$('hint').innerHTML=s;$('hint').style.opacity=s?1:0}
 // The left-hand slot belongs to exactly one road message at a time.
 // Keep events in order. Hints and actions reflect the current road state only.
-const feed={events:[],active:null,until:0,time:0,action:'',pending:'',hintKey:'',nextHint:false,briefUntil:0};
+const feed={mirrorAt:-Infinity,events:[],active:null,until:0,time:0,action:'',pending:'',hintKey:'',nextHint:false,briefUntil:0};
 let stoppedAfterHit=false;
 function resetFeed(){
- feed.events.length=0;
+ feed.events.length=0;feed.mirrorAt=-Infinity;
  feed.active=null;feed.pending=feed.action=feed.hintKey=prevHint='';
  feed.nextHint=false;feed.briefUntil=feed.time+3;stoppedAfterHit=false;
  $('notice').className='';$('notice').textContent='';
  $('hint').innerHTML='';$('hint').style.opacity='0';
  root.dataset.feed='';root.classList.remove('smallSign')
 }
-function toast(s,bad=false){
+function toast(s,bad=false,mirror=false){
  if(!s||(exam&&!bad))return;
  const last=feed.events.at(-1)||feed.active;
  if(last?.text===s&&last.bad===bad)return;
  // Progress updates and switch changes supersede their own stale status.
- const group=bad?'':/^(Загрузка озвучки|Үн жүктөлүүдө)/.test(s)?'load':
+ const group=mirror?'mirror':bad?'':/^(Загрузка озвучки|Үн жүктөлүүдө)/.test(s)?'load':
   /^(Поворотник выключен|Левый поворотник|Правый поворотник)$/.test(s)?'blink':'';
  if(group)feed.events=feed.events.filter(e=>e.group!==group);
  feed.events.push({kind:'notice',text:s,bad,group,at:feed.time});
- if(feed.active?.kind!=='notice'||(bad&&!feed.active.bad)||group&&feed.active.group===group){
+ if(feed.active?.kind!=='notice'||(bad&&(!feed.active.bad||feed.active.group==='mirror'))||group&&feed.active.group===group){
   if(feed.active?.kind===feed.action)feed.pending=feed.action;
   feed.active=null
  }
@@ -2060,10 +2120,10 @@ function updateFeed(dt){
  if(!f.active){
   while(f.events.length){
    const e=f.events.shift();
-   if(!e.bad&&t-e.at>4)continue;
-   f.active=e;f.until=t+(e.bad?2.7:1.65);
+   if((!e.bad&&t-e.at>4)||(e.group==='mirror'&&t-e.at>3))continue;
+   f.active=e;f.until=t+(e.group==='mirror'?1.35:e.bad?2.7:1.65);
    const panel=$('notice');panel.textContent=e.text;
-   panel.className=e.bad?'bad show':'show';
+   panel.className=e.group==='mirror'?'mirrorNote show':e.bad?'bad show':'show';
    break
   }
   if(!f.active&&f.pending){
@@ -2300,7 +2360,7 @@ thumb.onpointerdown=e=>{
 thumb.onpointermove=e=>{
  if(!grip||grip.id!==e.pointerId)return;
  const a=wheelAt(e),p=localPoint(e,thumb);
- const movement=grip.linear?(p.x-grip.x)/Math.max(36,p.w*.46):wrapAngle(a-grip.angle)/(phone?1.24:1.72);
+ const movement=grip.linear?(p.x-grip.x)/Math.max(36,p.w*.46):wrapAngle(a-grip.angle)/(phone?1.34:1.72);
  grip.angle=a;grip.x=p.x;
  grip.value=clamp(grip.value+movement,-1,1);
  if(roadMode)dragWheel=grip.value;
@@ -3087,6 +3147,15 @@ let clip=storeFailure(title,desc,fine);clip.change=change;clip.article=article==
 $('reviewTrip').hidden=false;$('reviewCount').textContent=errors;
 
 if(!exam){
+ if(title==='Зеркало не проверено'){
+  // Every miss stays in the journal. Keep repeat cues brief and infrequent.
+  if(feed.time-feed.mirrorAt>=12){
+   feed.mirrorAt=feed.time;
+   toast(ui(mirrorText[desiredMirror(dir)])+(change?'  −'+Math.abs(change):''),true,true);
+   say(alertLines[title]||title,true)
+  }
+  return
+ }
  toast('✉  '+ui(title)+(change?'  −'+Math.abs(change):'')+(fine?' · ≈ '+fine.toLocaleString('ru')+' сом':''),true);
  say(alertLines[title]||title,true)
 }
@@ -3536,11 +3605,23 @@ else if(reverse)hint('Задний ход · газ для движения');
 else if(onPavement&&!exam)hint('Тротуар · вернитесь на дорогу');
 else if(offPath&&!exam)hint('Маршрут в стороне · G для возврата')
 }
+// Preserve full lock, but make small corrections less abrupt at road speed.
+function phoneSteering(value,v){
+ const x=clamp((Math.abs(value)-.027)/.973,0,1);
+ const curve=.24+.16*clamp((v-4)/10,0,1);
+ return Math.sign(value)*x*(1-curve*(1-x))
+}
 function vehicleMotion(dt){
 let button=Number(!!pressed.right)-Number(!!pressed.left);
 let target=grip||steerPointer!==null?dragWheel:button||(clock<tapTill?steerTap:tiltEnabled?tiltInput:0);
 let old=hand;
-hand+=clamp(target-hand,-dt*(target?4.5:9),dt*(target?4.5:9));
+if(phone&&(grip||(!button&&clock>=tapTill))){
+ target=phoneSteering(target,speed);
+ const returning=target===0||target*hand<0||Math.abs(target)<Math.abs(hand);
+ const rate=returning?9:3.85;
+ const smooth=1-Math.exp(-dt/(returning?.031:.067));
+ hand+=clamp((target-hand)*smooth,-dt*rate,dt*rate)
+}else hand+=clamp(target-hand,-dt*(target?4.5:9),dt*(target?4.5:9));
 if(Math.abs(hand)<.001)hand=0;
 if(Math.sign(old)!==Math.sign(hand)||Math.abs(old)>.07!==Math.abs(hand)>.07)indicators();
 wheel=hand*2.45;
@@ -4042,7 +4123,7 @@ let p='<scr'+'ipt>',q='</scr'+'ipt>';
 let pack=JSON.stringify(voiceBank).replace(/</g,'\\u003c');
 let local='<scr'+'ipt type="application/json" id="localPack">'+JSON.stringify(localBank).replace(/</g,'\\u003c')+q;
 let html='<!doctype html><html lang="ru"><head>'+document.head.innerHTML+'</head><body>'+markupAtLaunch.outerHTML+local+'<scr'+'ipt type="application/json" id="voicePack">'+pack+q+'<scr'+'ipt id="engineLib">'+document.getElementById('engineLib').textContent+q+p+'('+driveThree.toString()+')();'+q+'</body></html>';
-let u=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='AIDOS-Drive-11.8.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),15000)}
+let u=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='AIDOS-Drive-11.9.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),15000)}
 function voiceScript(legacy=false){
 const cmds=['На перекрёстке поверните направо.','На перекрёстке поверните налево.','На перекрёстке продолжайте прямо.'];
 const library=[...new Set([...cmds,...tasks.slice(0,legacy?12:tasks.length).flatMap(t=>[t[3],t[4]]),...(legacy?[]:[yieldLesson]),'Зелёный. Проверьте дорогу.','Зелёный сигнал. Убедитесь, что путь свободен, и продолжайте движение.','Езжайте прямо или поверните. Перед поворотом откройте нужное зеркало, подайте сигнал и выберите направление.','Смотрите в зеркало. Включите указатель поворота заранее. Проверьте, свободна ли дорога, и поверните. После манёвра выключите сигнал.',...["Нарушено требование знака","Поворот без сигнала","Поворотник в другую сторону","Сигнал подан поздно","Зеркало не проверено","Двигатель заглох","Встречный автомобиль","Отклонение от маршрута","Проезд на красный","Выезд за стоп-линию","Проезд без остановки","Не уступили дорогу","Пешеход на переходе","Скорость выше 30 км/ч","Слишком быстро у работ"],...(legacy?[]:Object.values(alertLines))])];
@@ -4213,9 +4294,6 @@ try{const chosen=localStorage.getItem('aidos-drive-camera');if(['cabin','rear','
 handset();
 addEventListener('resize',handset);
 addEventListener('orientationchange',()=>{tiltInput=0;tiltZero=null;handset()});
-if(phone){
- try{window.screen?.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}
-}
 setView(preferredView!=='cabin',preferredView==='wheel');languageUI();bindTransmission();applySky();refreshVoices();resize();new ResizeObserver(()=>{if(root.clientWidth>0&&root.clientHeight>0)resize()}).observe(root);soundIcon();chooseLevel(0,'city',profile.crossing);
 root.classList.add('ready');
 document.getElementById('boot')?.remove?.();
