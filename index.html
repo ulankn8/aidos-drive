@@ -1,7 +1,7 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101b26"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>AIDOS Drive 11</title>
+<title>AIDOS Drive 11.1</title>
 <style>
 body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 #driveScene{height:100vh!important;height:100dvh!important}
@@ -257,7 +257,19 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 #driveScene #popup .tutor #stage{min-height:42px;line-height:1.3}
 #driveScene #popup .tutor .part button{white-space:normal}
 #driveScene #popup .tutor .pair button{padding-inline:4px}
-#driveScene .pad,.signals button{touch-action:none;user-select:none;-webkit-touch-callout:none}
+/* WebKit can select nested captions, SVGs and live hints during a two-finger drive. */
+#driveScene,#driveScene *{
+ -webkit-user-select:none;user-select:none;
+ -webkit-touch-callout:none;-webkit-user-drag:none;
+}
+#driveScene :is(input:not([type=range]),textarea,[contenteditable=true]){
+ -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
+}
+#driveScene #hud :is(.pad,.signals button,#thumbWheel,#pause,#horn,.look){touch-action:none}
+#driveScene #hud :is(.pad,.signals button,#thumbWheel,#pause) *{pointer-events:none}
+#driveScene .signals button[aria-pressed=true]:not(.lit){
+ color:#ffca60;background:#503b18;box-shadow:inset 0 0 0 2px #ffbf41
+}
 #driveScene:lang(ky) #rname:after{content:"Каттам"}
 @media(max-width:600px){
  #driveScene .ctrlrow button{min-width:0;min-height:49px}
@@ -470,7 +482,7 @@ body{margin:0;background:#101b26;overflow:hidden;overscroll-behavior:none}
 #driveScene.tour #thumbWheel.held{filter:drop-shadow(0 0 5px #f4cb49ac)}
 #driveScene.tour .controls.left{left:var(--space);width:var(--wheel);bottom:calc(var(--foot) + var(--wheel) + 6px);height:auto}
 #driveScene.tour .signals{background:transparent;border:0;box-shadow:none;gap:7px;padding:0;display:flex}
-#driveScene.tour .signals button{background:#0c182bd9;color:#ffbe42;height:clamp(44px,6.4dvh,56px);border-radius:15px;border:1px solid #ffffff30;flex:1;min-height:0}
+#driveScene.tour .signals button{background:#0c182bd9;color:#dee7f3;height:clamp(44px,6.4dvh,56px);border-radius:15px;border:1px solid #ffffff30;flex:1;min-height:0}
 #driveScene.tour .signals button.lit{background:#ffc044;color:#122234}
 #driveScene.tour .signals svg{width:26px;height:23px}
 #driveScene.tour .controls.right{right:var(--space);bottom:var(--foot);width:min(43vw,245px);height:var(--wheel);gap:9px;align-items:flex-end}
@@ -1220,6 +1232,15 @@ function setLight(l){if(light===l)return;light=l;displayLight(l);showSign();if(l
 function checkDir(){
 let d=expected();if((d&&dir!==d)||(n()=='straight'&&dir)||(n()=='noleft'&&dir==-1)||(n()=='noright'&&dir==1)){fail('Нарушено требование знака',tasks[idx][3],1000);return false}
 return true}
+// Block iOS selection and long-press menus without breaking scrolling or form fields.
+function protectDrive(e){
+ if(!e.target.closest?.('input,textarea,select,[contenteditable=true]'))e.preventDefault()
+}
+for(const type of ['selectstart','contextmenu','dragstart'])root.addEventListener(type,protectDrive);
+root.addEventListener('touchstart',e=>{
+ // Only controls handled directly by pointer events. Leave click-based menus alone.
+ if(e.cancelable&&e.target.closest('#thumbWheel,.pad:not(#forward),.signals button,#city,#horn,.look'))e.preventDefault()
+},{passive:false});
 const heldPointers=new Map();
 function clearKeys(){heldPointers.clear();releaseThumb();drag=null;lookGoal=0;tapTill=0;steerPointer=null;dragWheel=0;setClutch(false);pressed={};for(let k of ['gas','brake','left','right'])$(k).classList.remove('active')}
 function input(k,v){if(!k||paused||transition||!markDrive(k,v))return;pressed[k]=v;$(k).classList.toggle('active',v);if(v){if(k=='gas'){if(!started&&!exam)say(tasks[idx]&&!practice?tasks[idx][3]:$('tip').textContent);if(exam)readCommand();started=true;}if(k=='left'||k=='right')(roadMode?steeringInput:handleTurn)(k=='left'?-1:1)}}
@@ -1241,7 +1262,16 @@ el.oncontextmenu=e=>e.preventDefault()}
 let keyboard={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code=='Escape'||e.code=='KeyP'){if(paused)$('popup').querySelector('[data-act="resume"]')?.click();else pauseMenu();return}if(paused){if(e.code=='Enter'&&document.activeElement.tagName!='BUTTON')$('popup').querySelector('.primary')?.click();return}if(keyboard[e.code]){e.preventDefault();input(keyboard[e.code],true)}});
 addEventListener('keyup',e=>input(keyboard[e.code],false));
-addEventListener('blur',()=>{clearKeys();stopHorn();lookGoal=0;if(!paused&&started&&!transition)pauseMenu()});
+function suspendDrive(){
+ clearKeys();stopHorn();
+ if(started&&!paused&&!transition)pauseMenu()
+}
+// iOS can briefly blur a visible web view while two fingers are on the controls.
+addEventListener('blur',()=>{
+ if(!document.hidden&&(window.navigator?.maxTouchPoints>0||grip?.touch))return;
+ suspendDrive()
+});
+addEventListener('pagehide',suspendDrive);
 
 let practice=false,look=0,lookGoal=0,drag=null,engine=null,ticker=-1,realHorn=null,blink=0,hand=0,turnStart=9.2,turnRadius=7,turnX=2.14,zoomed='',showGuide=false,guideTime=0,badRoute=false,guidePause=false,graphic=null,nearCarZ=-20,prevD=0;
 function unlock(){
@@ -1309,7 +1339,7 @@ thumb.onpointerdown=e=>{
  if(!tour||paused||transition||grip||e.button>0)return;
  e.preventDefault();thumb.setPointerCapture(e.pointerId);
  const r=thumb.getBoundingClientRect();
- grip={id:e.pointerId,angle:wheelAt(e),x:e.clientX,value:roadMode?hand:dir,
+ grip={id:e.pointerId,touch:e.pointerType==='touch',angle:wheelAt(e),x:e.clientX,value:roadMode?hand:dir,
  linear:Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<r.width*.26};
  thumb.classList.add('held');recordEvent('Руль взят рукой')
 };
@@ -1487,17 +1517,38 @@ if(tour)tourHUD();if(chase&&!flatMode){outsideView()}else{camera.position.set(po
 let key=[Math.round(speed*3.6),dir,Math.round(wheel*80),indicator,indicator&&Math.floor((clock-blink)*2.8)%2].join();if(key!==lastDash){if(!chase)drawDash();$('digital').textContent=Math.round(speed*3.6);lastDash=key}
 let mk=Math.round(posZ*4)+'/'+Math.round(yaw*80)+'/'+Math.round(posX*4);if(mk!=lastMap){drawMap();lastMap=mk}
 soundStep()}
-let indicator=0,initialZ=27,practiceWins=0;
+let indicator=0,signalHeading=0,initialZ=27,practiceWins=0;
 function setIndicator(d){
-if(indicator!==d)recordEvent(d?'Указатель · '+nameOf(d):'Указатель выключен');indicator=d;blink=clock;ticker=-1;lastDash='';
+if(indicator!==d)recordEvent(d?'Указатель · '+nameOf(d):'Указатель выключен');indicator=d;signalHeading=yaw;blink=clock;ticker=-1;lastDash='';
 for(let s of [-1,1]){let node=$(s<0?'bl':'br');node.setAttribute('aria-pressed',String(d===s));node.classList.toggle('lit',s===d)}
 if(d)soundStep()}
-function toggleIndicator(d){if(paused||transition||crash||(!roadMode&&passed))return;
-if(locked&&(!indicator||d!==indicator)){toast('Манёвр уже начался');return}
+function toggleIndicator(d){if(paused||transition||crash)return;
+if(!roadMode&&(locked||passed)&&d!==indicator){toast('Манёвр уже начался');return}
 setIndicator(indicator===d?0:d);
 if(!indicator)clickSound(false);
 toast(!indicator?'Поворотник выключен':indicator>0?'Правый поворотник':'Левый поворотник')}
-$('bl').onclick=()=>toggleIndicator(-1);$('br').onclick=()=>toggleIndicator(1);
+// Secondary touches (while holding a pedal or the wheel) may never produce a click.
+for(const [id,side] of [['bl',-1],['br',1]]){
+ const control=$(id);
+ let direct=false;
+ control.onpointerdown=e=>{
+  direct=e.pointerType==='touch'||e.pointerType==='pen';
+  if(!direct)return;
+  e.preventDefault();
+  toggleIndicator(side)
+ };
+ control.onclick=e=>{
+  // Ignore the synthetic click following a touch. Keep mouse and keyboard activation.
+  if(direct&&(e?.detail||e?.pointerType==='touch'||e?.pointerType==='pen'))return;
+  toggleIndicator(side)
+ }
+}
+function cancelAfterTurn(){
+ // A small course correction or spinning the wheel at a standstill is not a turn.
+ if(!indicator||reverse||Math.abs(hand)>.09||Math.abs(dragWheel)>.09)return;
+ const angle=wrapAngle(yaw-signalHeading)*indicator;
+ if(angle>PI/3&&(!arrived||turnProof))setIndicator(0)
+}
 addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code=='KeyZ'||e.code=='KeyX'){e.preventDefault();toggleIndicator(e.code=='KeyZ'?-1:1)}});
 function tripIndicator(){
 const proof=turnProof&&turnProof.d===dir?turnProof:null;
@@ -1581,7 +1632,7 @@ function schoolMenu(end=false){
  modal((end?'':closeBtn)+'<div class="eyebrow">Категория B · '+course.length+' уроков</div><h2>Автошкола</h2>'+btn('5 уровней вождения','levels',true)+btn('Продолжить курс · '+tasks[profile.last][1],'go'+profile.last)+btn('Свободный город','city')+btn('Мой профиль','profile')+btn('Тренировка поворотов','practice')+btn('Экзамен с инструктором','mode')+'<p>Нажмите знак, изучите пример, ответьте на вопрос и выполните манёвр.</p>'+list+btn('Справка и управление','help'))
 }
 function pauseMenu(){if(transition)return;if(roadMode)return tripPause();
-modal(closeBtn+'<div class="eyebrow">AIDOS DRIVE 11 · '+(exam?'Экзамен':practice?'Тренировка':'Город')+'</div><h2>Пауза</h2><p>Пройдено '+records.filter(Boolean).length+' из 20 · Ошибок '+errors+' · '+sum+' сом</p>'+btn('Продолжить','resume',true)+btn('5 уровней вождения','levels')+(mistakes.length?btn('Все ошибки за поездку · '+mistakes.length,'journal'):'')+(exam?'':btn('Мой профиль','profile')+btn('Свободный город','city'))+btn('Условия, коробка и голос','settings')+btn(muted?'Включить звук':'Выключить звук','toggleAudio')+btn('Полный экран','expand')+(exam?btn('Повторить команду','repeatCmd')+btn('Завершить экзамен','finish'):btn('Тренировка поворотов','practice')+btn('Повторить урок','retry')+btn('Выбрать урок','route')+btn('Экзамен с инструктором','mode'))+btn('Как управлять','help')+btn('Новая поездка','again')+btn('Скачать HTML','save'))}
+modal(closeBtn+'<div class="eyebrow">AIDOS DRIVE 11.1 · '+(exam?'Экзамен':practice?'Тренировка':'Город')+'</div><h2>Пауза</h2><p>Пройдено '+records.filter(Boolean).length+' из 20 · Ошибок '+errors+' · '+sum+' сом</p>'+btn('Продолжить','resume',true)+btn('5 уровней вождения','levels')+(mistakes.length?btn('Все ошибки за поездку · '+mistakes.length,'journal'):'')+(exam?'':btn('Мой профиль','profile')+btn('Свободный город','city'))+btn('Условия, коробка и голос','settings')+btn(muted?'Включить звук':'Выключить звук','toggleAudio')+btn('Полный экран','expand')+(exam?btn('Повторить команду','repeatCmd')+btn('Завершить экзамен','finish'):btn('Тренировка поворотов','practice')+btn('Повторить урок','retry')+btn('Выбрать урок','route')+btn('Экзамен с инструктором','mode'))+btn('Как управлять','help')+btn('Новая поездка','again')+btn('Скачать HTML','save'))}
 function help(){
 modal(closeBtn+'<h2>Управление</h2><p>Камера · C. Переключайте салон, вид сзади и вид с рулём. Крутите руль за обод или тяните его центр в сторону. В виде сзади тяните по дороге для обзора на 360°. Чтобы вернуть камеру, нажмите «360°» или 0.</p><p>На уровнях удерживайте стрелки или тяните руль. На остановке T включает задний ход. G возвращает на дорогу. Для ответа нажмите 1, 2 или 3.</p><p><b>B</b> — ремень. Удерживайте ↑ для разгона, ↓ или пробел для торможения.</p><p>Перед поворотом проверьте обстановку. Нажмите на зеркало или используйте J (левое), K (салонное), L (правое). Галочка появляется через 0,35 секунды и действует 8 секунд. Это условие упражнения. Учитывается открытие обзора, камера устройства не используется.</p><p><b>Z и X</b> — поворотники. <b>← и →</b> — руль в автошколе. Чтобы отменить поворот, нажмите ↑ между стрелками на экране. Для выполнения поворота подайте сигнал, выберите направление и удерживайте газ. Дугу помогает пройти тренажёр.</p><p><b>Механика.</b> Удерживайте Shift или педаль сцепления и нажмите 1–5, N или кнопки +/−. Отпустите сцепление, добавьте газ. На первой передаче можно остановиться без остановки двигателя.</p><p><b>Q и E</b> — осмотр по сторонам. H — гудок. F — полный экран. M — звук. P — пауза. V повторяет команду экзаменатора.</p><p>Нажмите на знак, чтобы увидеть пример. После ошибки откройте «Письма» и выберите запись для просмотра своей поездки. В экзамене доступна команда без подсказок. Результат без ошибок требует пройти 20 ситуаций с первой попытки.</p>'+btn('К поездке','resume',true))}
 
@@ -2363,6 +2414,7 @@ if(paused||crash||completed)return;
 clock+=dt;if(started)elapsed+=dt;observeMirror();
 let before=departure(),oldX=posX,oldZ=posZ;
 vehicleMotion(dt);
+cancelAfterTurn();
 let state=actorState();
 let hit=beltOn&&started?contactAt(posX,posZ,yaw,state):null;
 if(hit){collision(hit);return}
@@ -2384,7 +2436,7 @@ if(Math.cos(yaw-exit*PI/2)>.48){
 dir=exit;let name=dir===2?'разворот':nameOf(dir);recordEvent('Выезд · '+name);
 if(exit!==2)checkAtTurn();else if(exam)fail('Отклонение от маршрута','Вы выполнили разворот вместо команды экзаменатора.');
 if(guided()&&exit!==need()){missRoute();roadCheck();capture(true);return}
-if(indicator&&dir)setIndicator(0);
+if(indicator)setIndicator(0);
 passed=true;passTime=clock;records[part]=true;graduate();capture(true);
 if(openTrip||practice||part+1<itinerary.road.length){stepForward();return}
 approachFinish();
@@ -2587,7 +2639,7 @@ let p='<scr'+'ipt>',q='</scr'+'ipt>';
 let pack=JSON.stringify(voiceBank).replace(/</g,'\\u003c');
 let local='<scr'+'ipt type="application/json" id="localPack">'+JSON.stringify(localBank).replace(/</g,'\\u003c')+q;
 let html='<!doctype html><html lang="ru"><head>'+document.head.innerHTML+'</head><body>'+markupAtLaunch.outerHTML+local+'<scr'+'ipt type="application/json" id="voicePack">'+pack+q+'<scr'+'ipt id="engineLib">'+document.getElementById('engineLib').textContent+q+p+'('+driveThree.toString()+')();'+q+'</body></html>';
-let u=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='AIDOS-Drive-11.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),15000)}
+let u=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='AIDOS-Drive-11.1.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),15000)}
 function voiceScript(){
 const cmds=['На перекрёстке поверните направо.','На перекрёстке поверните налево.','На перекрёстке продолжайте прямо.'];
 const library=[...new Set([...cmds,...tasks.slice(0,12).flatMap(t=>[t[3],t[4]]),'Зелёный. Проверьте дорогу.','Зелёный сигнал. Убедитесь, что путь свободен, и продолжайте движение.','Езжайте прямо или поверните. Перед поворотом откройте нужное зеркало, подайте сигнал и выберите направление.','Смотрите в зеркало. Включите указатель поворота заранее. Проверьте, свободна ли дорога, и поверните. После манёвра выключите сигнал.',...["Нарушено требование знака","Поворот без сигнала","Поворотник в другую сторону","Сигнал подан поздно","Зеркало не проверено","Двигатель заглох","Встречный автомобиль","Отклонение от маршрута","Проезд на красный","Выезд за стоп-линию","Проезд без остановки","Не уступили дорогу","Пешеход на переходе","Скорость выше 30 км/ч","Слишком быстро у работ"]])];
@@ -2731,7 +2783,7 @@ try{const chosen=localStorage.getItem('aidos-drive-camera');if(['cabin','rear','
 setView(preferredView!=='cabin',preferredView==='wheel');languageUI();bindTransmission();applySky();refreshVoices();resize();new ResizeObserver(()=>{if(root.clientWidth>0&&root.clientHeight>0)resize()}).observe(root);soundIcon();if(profile.trip==='level'||(!profile.trip&&smallScreen&&!profile.visits))chooseLevel(Number(profile.stage)||0);else start(profile.last);
 root.classList.add('ready');
 document.getElementById('boot')?.remove?.();
-document.addEventListener?.('visibilitychange',()=>{if(document.hidden){clearKeys();stopHorn();if(started&&!paused&&!transition)pauseMenu()}});
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden)suspendDrive()});
 requestAnimationFrame(loop);
 })();
 </script></body></html>
